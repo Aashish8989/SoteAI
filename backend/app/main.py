@@ -32,6 +32,12 @@ class MaxRequestSizeMiddleware(BaseHTTPMiddleware):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting up SOTE AI Backend...")
+    try:
+        from app.db.init_db import init_db
+        logger.info("Initializing and seeding database...")
+        init_db()
+    except Exception as e:
+        logger.error(f"Database initialization failed: {str(e)}")
     # Load model registry
     model_registry.load_models(settings)
     yield
