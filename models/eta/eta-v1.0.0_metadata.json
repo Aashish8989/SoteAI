@@ -1,0 +1,53 @@
+{
+  "model_name": "eta",
+  "model_version": "eta-v1.0.0",
+  "model_type": "PureRandomForestRegressor",
+  "framework": "sote_ml_engine (pure NumPy)",
+  "random_seed": 42,
+  "training_timestamp": "2026-08-30T09:15:03.032433Z",
+  "dataset_version": "synthetic-v1.0",
+  "data_source": "SYNTHETIC_DEMO_DATA",
+  "feature_list": [
+    "traffic_level_HIGH",
+    "traffic_level_LOW",
+    "traffic_level_MEDIUM",
+    "weather_CLEAR",
+    "weather_FOG",
+    "weather_RAIN",
+    "weather_SNOW",
+    "road_condition_GOOD",
+    "road_condition_ICY",
+    "road_condition_WET",
+    "time_of_day_hour",
+    "day_of_week",
+    "ambulance_speed_kmh",
+    "distance_km"
+  ],
+  "target": "actual_eta_minutes",
+  "hyperparameters": {
+    "n_estimators": 80,
+    "max_depth": 10,
+    "min_samples_leaf": 5
+  },
+  "val_metrics": {
+    "mae_minutes": 4.347,
+    "rmse_minutes": 6.049
+  },
+  "test_metrics": {
+    "model_version": "eta-v1.0.0",
+    "evaluation_timestamp": "2026-08-30T09:15:03.340866Z",
+    "data_source": "SYNTHETIC_DEMO_DATA",
+    "disclaimer": "Metrics measured on synthetic data only. Not validated on real EMS data.",
+    "n_test_samples": 600,
+    "mae_minutes": 4.713,
+    "rmse_minutes": 6.985,
+    "mape_percent": 58.8,
+    "mape_note": "MAPE computed only on samples with actual ETA > 0.5 min",
+    "unavailable_metrics": {
+      "real_world_eta_accuracy": "NOT_EVALUATED \u2014 requires real EMS trip data",
+      "operational_validation": "NOT_EVALUATED"
+    }
+  },
+  "schema_version": "1.0",
+  "disclaimer": "PROTOTYPE ONLY \u2014 not validated for real EMS use"
+}

@@ -1,0 +1,16 @@
+[
+  "traffic_level_HIGH",
+  "traffic_level_LOW",
+  "traffic_level_MEDIUM",
+  "weather_CLEAR",
+  "weather_FOG",
+  "weather_RAIN",
+  "weather_SNOW",
+  "road_condition_GOOD",
+  "road_condition_ICY",
+  "road_condition_WET",
+  "time_of_day_hour",
+  "day_of_week",
+  "ambulance_speed_kmh",
+  "distance_km"
+]

@@ -1,0 +1,96 @@
+:root {
+  --brand-primary: #1e3a5f;
+  --brand-accent: #dc2626;
+  --brand-success: #16a34a;
+  
+  --priority-critical: #dc2626;
+  --priority-high: #ea580c;
+  --priority-medium: #ca8a04;
+  --priority-low: #16a34a;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sote-header {
+  background-color: var(--brand-primary);
+  color: white;
+  padding: 1rem 0;
+}
+
+.connection-dot {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: #dc3545; /* default red */
+  margin-right: 8px;
+  transition: background-color 0.3s ease;
+}
+
+.connection-dot.connected {
+  background-color: var(--brand-success);
+}
+
+.priority-critical-border { border-left: 5px solid var(--priority-critical) !important; }
+.priority-high-border { border-left: 5px solid var(--priority-high) !important; }
+.priority-medium-border { border-left: 5px solid var(--priority-medium) !important; }
+.priority-low-border { border-left: 5px solid var(--priority-low) !important; }
+
+.priority-critical-text { color: var(--priority-critical) !important; }
+.priority-high-text { color: var(--priority-high) !important; }
+.priority-medium-text { color: var(--priority-medium) !important; }
+.priority-low-text { color: var(--priority-low) !important; }
+
+.pulse-critical {
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.fallback-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border-left: 4px solid #ffeeba;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.factors-table th { font-weight: 600; }
+.subtle-section { opacity: 0.8; font-size: 0.9em; }
+
+.badge-status-available { background-color: var(--brand-success); }
+.badge-status-dispatched { background-color: #0d6efd; }
+.badge-status-busy { background-color: #fd7e14; }
+.badge-status-maintenance { background-color: #6c757d; }
+.badge-status-offline { background-color: #dc3545; }
+
+.card {
+  box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+  margin-bottom: 1.5rem;
+}
+
+main {
+  flex: 1;
+}
+
+footer {
+  background-color: #e9ecef;
+  color: #6c757d;
+  padding: 1rem 0;
+  text-align: center;
+  font-size: 0.875rem;
+  margin-top: auto;
+}

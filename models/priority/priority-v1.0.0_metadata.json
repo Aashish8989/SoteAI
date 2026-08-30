@@ -1,0 +1,112 @@
+{
+  "model_name": "priority",
+  "model_version": "priority-v1.0.0",
+  "model_type": "PureRandomForestClassifier",
+  "framework": "sote_ml_engine (pure NumPy)",
+  "random_seed": 42,
+  "training_timestamp": "2026-08-30T09:14:57.756285Z",
+  "dataset_version": "synthetic-v1.0",
+  "data_source": "SYNTHETIC_DEMO_DATA",
+  "feature_list": [
+    "emergency_type_BURNS",
+    "emergency_type_CARDIAC",
+    "emergency_type_NEUROLOGICAL",
+    "emergency_type_OBSTETRIC",
+    "emergency_type_OTHER",
+    "emergency_type_PEDIATRIC",
+    "emergency_type_PSYCHIATRIC",
+    "emergency_type_RESPIRATORY",
+    "emergency_type_TRAUMA",
+    "severity_CRITICAL",
+    "severity_HIGH",
+    "severity_LOW",
+    "severity_MEDIUM",
+    "consciousness_status_CONSCIOUS",
+    "consciousness_status_SEMI_CONSCIOUS",
+    "consciousness_status_UNCONSCIOUS",
+    "consciousness_status_UNKNOWN",
+    "patient_age",
+    "is_bleeding",
+    "is_accident",
+    "breathing_difficulty",
+    "chest_pain"
+  ],
+  "target": "priority_class",
+  "classes": [
+    "CRITICAL",
+    "HIGH",
+    "LOW",
+    "MEDIUM"
+  ],
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 10,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced"
+  },
+  "val_metrics": {
+    "accuracy": 0.877,
+    "precision_macro": 0.8855,
+    "recall_macro": 0.8791,
+    "f1_macro": 0.8801,
+    "f1_weighted": 0.8766
+  },
+  "test_metrics": {
+    "model_version": "priority-v1.0.0",
+    "evaluation_timestamp": "2026-08-30T09:14:58.034729Z",
+    "data_source": "SYNTHETIC_DEMO_DATA",
+    "disclaimer": "Metrics measured on synthetic data only. Not validated on real EMS data.",
+    "n_test_samples": 454,
+    "class_distribution": {
+      "CRITICAL": 92,
+      "HIGH": 136,
+      "LOW": 93,
+      "MEDIUM": 133
+    },
+    "accuracy": 0.8722,
+    "precision_macro": 0.8784,
+    "recall_macro": 0.8747,
+    "f1_macro": 0.8749,
+    "f1_weighted": 0.8726,
+    "confusion_matrix": {
+      "labels": [
+        "CRITICAL",
+        "HIGH",
+        "LOW",
+        "MEDIUM"
+      ],
+      "matrix": [
+        [
+          85,
+          7,
+          0,
+          0
+        ],
+        [
+          17,
+          115,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          79,
+          13
+        ],
+        [
+          1,
+          12,
+          3,
+          117
+        ]
+      ]
+    },
+    "unavailable_metrics": {
+      "real_world_performance": "NOT_EVALUATED \u2014 requires real EMS data",
+      "clinical_validation": "NOT_EVALUATED"
+    }
+  },
+  "schema_version": "1.0",
+  "disclaimer": "PROTOTYPE ONLY \u2014 not validated for real EMS use"
+}

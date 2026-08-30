@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOTE AI Dispatcher Dashboard</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="sote-header shadow-sm">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center">
+        <img src="assets/favicon.svg" alt="SOTE AI Logo" width="32" height="32" class="me-2">
+        <div>
+          <h4 class="mb-0 fw-bold">SOTE AI</h4>
+          <div class="small text-light opacity-75">Emergency Transport Dispatch System</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div>
+          <span class="connection-dot" id="connectionDot"></span>
+          <span id="connectionText" class="small fw-semibold">Offline</span>
+        </div>
+        <div class="text-light small border-start border-light ps-3">
+          Dispatcher: <strong id="headerDispatcherId">DISPATCHER_001</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <div id="globalError" class="alert alert-danger d-none" role="alert"></div>
+
+    <!-- Config Panel -->
+    <div class="card mb-4" id="configPanel">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#configBody" style="cursor: pointer;">
+        <h6 class="mb-0 fw-bold">⚙️ Connection Configuration</h6>
+        <span class="small text-muted">Click to toggle</span>
+      </div>
+      <div id="configBody" class="collapse show">
+        <div class="card-body">
+          <div class="alert alert-info py-2 small">
+            API key is stored in browser session only — not in source code.
+          </div>
+          <form id="configForm" class="row g-3">
+            <div class="col-md-4">
+              <label for="apiUrl" class="form-label small fw-semibold">API URL</label>
+              <input type="text" class="form-control form-control-sm" id="apiUrl" value="http://localhost:8000">
+            </div>
+            <div class="col-md-4">
+              <label for="apiKey" class="form-label small fw-semibold">API Key</label>
+              <input type="password" class="form-control form-control-sm" id="apiKey" placeholder="Enter API key" required>
+            </div>
+            <div class="col-md-2">
+              <label for="dispatcherId" class="form-label small fw-semibold">Dispatcher ID</label>
+              <input type="text" class="form-control form-control-sm" id="dispatcherId" value="DISPATCHER_001">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn btn-sm btn-primary w-100" id="connectBtn">Connect</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Left Column: Intake Form -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
+            <h5 class="mb-0 fw-bold"><span class="text-danger me-2">🚑</span> New Emergency</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" id="btnDemoLocation">Use Demo Location</button>
+              <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="btnDemoScenario">Load Demo Scenario</button>
+            </div>
+            <form id="emergencyForm">
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Emergency Type</label>
+                <select class="form-select form-select-sm" id="f_type" required>
+                  <option value="" disabled selected>Select...</option>
+                  <option value="CARDIAC">CARDIAC</option>
+                  <option value="TRAUMA">TRAUMA</option>
+                  <option value="RESPIRATORY">RESPIRATORY</option>
+                  <option value="NEUROLOGICAL">NEUROLOGICAL</option>
+                  <option value="OBSTETRIC">OBSTETRIC</option>
+                  <option value="PEDIATRIC">PEDIATRIC</option>
+                  <option value="BURNS">BURNS</option>
+                  <option value="PSYCHIATRIC">PSYCHIATRIC</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Severity</label>
+                <select class="form-select form-select-sm" id="f_severity" required>
+                  <option value="" disabled selected>Select...</option>
+                  <option value="CRITICAL" class="text-danger fw-bold">CRITICAL</option>
+                  <option value="HIGH" style="color: var(--priority-high)">HIGH</option>
+                  <option value="MEDIUM" style="color: var(--priority-medium)">MEDIUM</option>
+                  <option value="LOW" class="text-success">LOW</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Symptoms (comma-separated)</label>
+                <textarea class="form-control form-control-sm" id="f_symptoms" rows="2" placeholder="e.g. chest pain, shortness of breath"></textarea>
+              </div>
+              <div class="row mb-2">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Patient Age</label>
+                  <input type="number" class="form-control form-control-sm" id="f_age" min="0" max="120">
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Consciousness</label>
+                  <select class="form-select form-select-sm" id="f_consciousness">
+                    <option value="CONSCIOUS" selected>CONSCIOUS</option>
+                    <option value="UNCONSCIOUS">UNCONSCIOUS</option>
+                    <option value="SEMI_CONSCIOUS">SEMI_CONSCIOUS</option>
+                    <option value="UNKNOWN">UNKNOWN</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold d-block">Critical Factors</label>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="f_bleeding">
+                  <label class="form-check-label small" for="f_bleeding">Bleeding</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="f_accident">
+                  <label class="form-check-label small" for="f_accident">Accident</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="f_breathing">
+                  <label class="form-check-label small" for="f_breathing">Breathing Diff.</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" id="f_chestpain">
+                  <label class="form-check-label small" for="f_chestpain">Chest Pain</label>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Latitude</label>
+                  <input type="number" class="form-control form-control-sm" id="f_lat" step="any" min="-90" max="90" required>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Longitude</label>
+                  <input type="number" class="form-control form-control-sm" id="f_lon" step="any" min="-180" max="180" required>
+                </div>
+              </div>
+              
+              <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold" id="btnRecommend">
+                <span class="spinner-border spinner-border-sm d-none me-2" id="recommendSpinner" role="status" aria-hidden="true"></span>
+                Get Recommendation
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Recommendation Results -->
+      <div class="col-lg-8">
+        <div id="recommendationPanel" class="d-none">
+          
+          <!-- Header info -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0 fw-bold">Dispatch Recommendation</h4>
+            <div id="priorityBadge" class="badge rounded-pill fs-5 px-4 py-2"></div>
+          </div>
+
+          <!-- Fallback Warning -->
+          <div id="fallbackWarning" class="fallback-warning d-none">
+            <span class="fs-4 me-3">⚠️</span>
+            <div>
+              <strong>FALLBACK MODE:</strong> This recommendation was generated by the deterministic nearest-ambulance algorithm, not SOTE AI ML inference.<br>
+              <small id="fallbackReason"></small>
+            </div>
+          </div>
+
+          <!-- Selected Ambulance Card -->
+          <div class="card shadow border-0" id="selectedAmbulanceCard">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-md-5 border-end text-center">
+                  <div class="text-muted small fw-bold text-uppercase mb-1">Recommended Unit</div>
+                  <h2 class="display-5 fw-bold mb-0" id="selId">AMB-000</h2>
+                  <div class="mt-2"><span class="badge" id="selStatus">STATUS</span></div>
+                  <div class="mt-3">
+                    <div class="fw-bold fs-2 text-primary" id="selEta">0.0 min</div>
+                    <div class="text-muted small">Estimated Time of Arrival</div>
+                  </div>
+                  <div class="mt-1 small text-muted">Distance: <span id="selDist">0.0 km</span></div>
+                </div>
+                <div class="col-md-7 ps-4">
+                  <h6 class="fw-bold border-bottom pb-2">Unit Capabilities</h6>
+                  <div id="selCapabilities" class="mb-3"></div>
+                  
+                  <h6 class="fw-bold border-bottom pb-2">Suitability Score</h6>
+                  <div class="d-flex align-items-center mb-1">
+                    <div class="progress flex-grow-1" style="height: 12px;">
+                      <div id="selScoreBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <span class="ms-2 fw-bold" id="selScoreText">0%</span>
+                  </div>
+                  
+                  <h6 class="fw-bold border-bottom pb-2 mt-3">Selection Reasons</h6>
+                  <ul id="selReasons" class="small mb-0 text-muted ps-3"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex gap-3 mb-4" id="actionButtonsGroup">
+            <button class="btn btn-success btn-lg flex-fill fw-bold py-3" id="btnApprove">
+              <span class="spinner-border spinner-border-sm d-none me-2" id="approveSpinner"></span>
+              ✓ APPROVE DISPATCH
+            </button>
+            <button class="btn btn-warning btn-lg flex-fill fw-bold py-3 text-dark" id="btnOverride">
+              <span class="spinner-border spinner-border-sm d-none me-2" id="overrideSpinner"></span>
+              ✗ OVERRIDE AI
+            </button>
+          </div>
+
+          <!-- Audit Status Panel -->
+          <div id="auditPanel" class="card d-none bg-light border-0 mb-4">
+            <div class="card-body">
+              <h6 class="fw-bold border-bottom pb-2 mb-3">Audit Record</h6>
+              <div class="row small">
+                <div class="col-md-6 mb-2"><strong>Decision:</strong> <span id="auditDecision" class="badge bg-secondary">PENDING</span></div>
+                <div class="col-md-6 mb-2"><strong>Timestamp:</strong> <span id="auditTime">-</span></div>
+                <div class="col-md-6 mb-2"><strong>Rec ID:</strong> <span id="auditRecId" class="text-monospace text-muted">-</span></div>
+                <div class="col-md-6 mb-2"><strong>Req ID:</strong> <span id="auditReqId" class="text-monospace text-muted">-</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explanation -->
+          <div class="card border-0 mb-3 shadow-sm">
+            <div class="card-header bg-white fw-bold">AI Reasoning</div>
+            <div class="card-body">
+              <p id="expSummary" class="small mb-3"></p>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered factors-table small">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Factor</th>
+                      <th>Value</th>
+                      <th>Weight</th>
+                      <th>Contribution</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alternatives Accordion -->
+          <div class="accordion mb-3 shadow-sm" id="alternativesAccordion">
+            <div class="accordion-item border-0">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAlts">
+                  Alternative Units
+                </button>
+              </h2>
+              <div id="collapseAlts" class="accordion-collapse collapse" data-bs-parent="#alternativesAccordion">
+                <div class="accordion-body p-0">
+                  <ul class="list-group list-group-flush" id="altList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rejected Accordion -->
+          <div class="accordion mb-3 shadow-sm subtle-section" id="rejectedAccordion">
+            <div class="accordion-item border-0">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold bg-light text-muted" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRejected">
+                  Rejected Candidates
+                </button>
+              </h2>
+              <div id="collapseRejected" class="accordion-collapse collapse" data-bs-parent="#rejectedAccordion">
+                <div class="accordion-body p-0">
+                  <ul class="list-group list-group-flush" id="rejectedList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Details Accordion -->
+          <div class="accordion mb-3 shadow-sm subtle-section" id="techAccordion">
+            <div class="accordion-item border-0">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold bg-light text-muted" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTech">
+                  Technical Details
+                </button>
+              </h2>
+              <div id="collapseTech" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+                <div class="accordion-body bg-white small">
+                  <ul class="mb-0 ps-3" id="techList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- /recommendationPanel -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="mb-1 fw-semibold text-dark">SOTE AI Emergency Transport Dispatch System — V1 Prototype</p>
+      <p class="mb-0 text-danger small fw-bold">⚠ NOT FOR REAL EMERGENCY USE — Research Prototype Only</p>
+    </div>
+  </footer>
+
+  <!-- Override Modal -->
+  <div class="modal fade" id="overrideModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title fw-bold">Override AI Recommendation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning py-2 small">
+            <strong>Warning:</strong> Your override will be logged for audit purposes.
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Select Alternative Unit</label>
+            <select class="form-select" id="overrideAmbulanceId"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Override Reason (Required, min 10 chars)</label>
+            <textarea class="form-control" id="overrideReason" rows="3" placeholder="Dispatcher has local knowledge..."></textarea>
+            <div class="form-text text-end" id="charCount">0/10 min characters</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-warning fw-bold" id="btnSubmitOverride">Submit Override</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

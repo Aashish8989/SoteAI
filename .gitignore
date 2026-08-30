@@ -1,0 +1,25 @@
+.env
+*.joblib
+*.pkl
+data/raw/
+data/synthetic/*.csv
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+dist/
+build/
+*.egg-info/
+node_modules/
+.DS_Store
+evaluation/results/*.json
+evaluation/results/*.csv
+soteai_local.db
+soteai_test.db
+test_soteai.db
+
+# Allow trained models to be pushed for deployment
+!models/**/*.joblib
+!models/**/*.json

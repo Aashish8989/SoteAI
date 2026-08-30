@@ -1,0 +1,5 @@
+from app.repositories.emergency_repository import emergency_repository
+from app.repositories.ambulance_repository import ambulance_repository
+from app.repositories.dispatch_repository import dispatch_repository
+from app.repositories.audit_repository import audit_repository
+from app.repositories.hospital_repository import hospital_repository
