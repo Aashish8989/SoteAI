@@ -72,5 +72,6 @@ def read_root():
         "app": "SOTE AI Emergency Transport Dispatch System Backend",
         "version": settings.app_version,
         "docs_url": "/docs",
-        "health_check_url": "/api/v1/health"
+        "health_check_url": "/api/v1/health",
+        "deploy_version": "v1.0.1_db_init_auto"
     }
